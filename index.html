@@ -1,0 +1,2414 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blockly Studio — Full</title>
+<style>
+* { box-sizing: border-box; }
+html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #0b0f17;
+    color: #f1f5f9;
+    overflow: hidden;
+}
+header {
+    height: 58px;
+    background: #121824;
+    border-bottom: 1px solid #263145;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    gap: 8px;
+}
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: #7c3aed;
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+.brand h2 { font-size: 14px; margin: 0; }
+.brand small { font-size: 10px; color: #94a3b8; }
+.actions { display: flex; gap: 6px; align-items: center; overflow-x: auto; padding: 2px 0; }
+button, select, input, textarea {
+    border: 1px solid #334155;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 12px;
+    color: #f1f5f9;
+    background: #1e293b;
+}
+button, select { padding: 7px 10px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+button:hover, select:hover { background: #2b3a52; }
+button.primary { background: #7c3aed; border-color: #8b5cf6; color: #ffffff; }
+button.primary:hover { background: #6d28d9; }
+button.run { background: #10b981; border-color: #10b981; color: #052e16; font-weight: 700; }
+button.run:hover { background: #34d399; }
+button.danger { background: #7f1d1d; border-color: #991b1b; }
+button.danger:hover { background: #991b1b; }
+input, textarea { background: #0b0f17; padding: 8px 10px; }
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    background: #161f30;
+    border: 1px solid #334155;
+    font-size: 12px;
+    white-space: nowrap;
+}
+.link-user {
+    background: transparent;
+    border: 0;
+    padding: 0 2px;
+    color: #a78bfa;
+    font-weight: 700;
+    font-size: inherit;
+    cursor: pointer;
+}
+.link-user:hover { text-decoration: underline; }
+
+#workspaceView { height: calc(100% - 58px); display: flex; flex-direction: column; }
+.format-bar {
+    height: 42px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    background: #121824;
+    border-bottom: 1px solid #263145;
+    overflow-x: auto;
+}
+.format-tab.active { background: #7c3aed; border-color: #8b5cf6; color: #ffffff; }
+.workspace-label {
+    height: 24px;
+    background: #121824;
+    padding: 4px 14px;
+    font-size: 11px;
+    color: #94a3b8;
+    display: flex;
+    justify-content: space-between;
+}
+.workspace-body {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr 440px;
+}
+#blocklyDiv { width: 100%; height: 100%; min-height: 150px; background: #ffffff; border-right: 1px solid #263145; }
+.side-stage {
+    background: #121824;
+    padding: 12px;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.bottom {
+    height: 150px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #0b0f17;
+    border-top: 1px solid #263145;
+}
+.panel { padding: 10px 14px; overflow: auto; }
+.panel:first-child { border-right: 1px solid #263145; }
+.panel-title { font-size: 11px; font-weight: 700; color: #94a3b8; margin-bottom: 6px; }
+#output, #code { font-family: Consolas, monospace; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+#output { color: #6ee7b7; }
+#code { color: #93c5fd; }
+body.blocks-only .bottom { display: none; }
+
+.page-view { display: none; height: calc(100% - 58px); overflow: auto; padding: 20px 16px; background: #0b0f17; }
+body.home-mode #workspaceView,
+body.project-page-mode #workspaceView,
+body.hub-mode #workspaceView,
+body.class-mode #workspaceView { display: none; }
+body.home-mode #homeView { display: block; }
+body.project-page-mode #projectPageView { display: block; }
+body.hub-mode #hubView { display: block; }
+body.class-mode #classView { display: block; }
+
+.wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 16px; }
+.proj-header {
+    background: #121824;
+    border: 1px solid #263145;
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.proj-title-group { display: flex; align-items: center; gap: 12px; }
+.proj-thumb {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    background: #1e293b;
+    border: 1px solid #334155;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+    flex-shrink: 0;
+}
+.proj-title-group h1 { margin: 0 0 3px; font-size: 18px; }
+.proj-title-group small { color: #94a3b8; font-size: 12px; }
+
+.proj-main-grid {
+    display: grid;
+    grid-template-columns: 490px 1fr;
+    gap: 18px;
+    align-items: start;
+}
+.stage-card {
+    background: #121824;
+    border: 1px solid #263145;
+    border-radius: 10px;
+    overflow: hidden;
+}
+.stage-toolbar {
+    padding: 8px 12px;
+    background: #161f30;
+    border-bottom: 1px solid #263145;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.stage-screen {
+    min-height: 270px;
+    padding: 12px;
+    background: #090d14;
+    font-family: Consolas, monospace;
+    font-size: 12px;
+    color: #e2e8f0;
+    white-space: pre-wrap;
+    overflow: auto;
+}
+.stage-footer {
+    padding: 10px 12px;
+    border-top: 1px solid #263145;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.stats-row { display: flex; align-items: center; gap: 12px; font-size: 13px; color: #cbd5e1; }
+.stat-btn {
+    background: transparent;
+    border: 0;
+    padding: 4px 6px;
+    color: #cbd5e1;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.stat-btn.active { color: #c084fc; }
+
+.info-col { display: grid; gap: 14px; }
+.info-box {
+    background: #121824;
+    border: 1px solid #263145;
+    border-radius: 10px;
+    padding: 14px 16px;
+}
+.info-box h3 { margin: 0 0 8px; font-size: 14px; color: #e2e8f0; }
+.info-panel {
+    background: #172236;
+    border: 1px solid #2b3b57;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #e2e8f0;
+    white-space: pre-wrap;
+}
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.card {
+    background: #121824;
+    border: 1px solid #263145;
+    border-radius: 10px;
+    padding: 14px 16px;
+}
+.card h3 { margin: 0 0 10px; font-size: 15px; }
+.list-stack { display: grid; gap: 10px; }
+.item-row {
+    background: #0b0f17;
+    border: 1px solid #222e42;
+    border-radius: 8px;
+    padding: 10px 12px;
+}
+.chat-form { display: flex; gap: 8px; margin-top: 10px; }
+.chat-form input { flex: 1; min-width: 0; }
+.empty { color: #94a3b8; font-size: 12px; }
+
+.lv-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+}
+.lv-easy { background: #14532d; color: #86efac; }
+.lv-med { background: #713f12; color: #fde047; }
+.lv-hard { background: #7f1d1d; color: #fca5a5; }
+
+.auth-modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 9999;
+}
+.auth-modal-bg.open { display: flex; }
+.auth-modal-box {
+    width: 100%;
+    max-width: 360px;
+    background: #121824;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 16px;
+    color: #f1f5f9;
+}
+.auth-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+.auth-top h3 { margin: 0; font-size: 16px; }
+.auth-close {
+    background: transparent;
+    border: 0;
+    color: #94a3b8;
+    font-size: 16px;
+    cursor: pointer;
+    padding: 2px 6px;
+}
+.auth-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+.auth-tabs button {
+    flex: 1;
+    padding: 7px 10px;
+    border-radius: 7px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #f1f5f9;
+    font-weight: 600;
+    cursor: pointer;
+}
+.auth-tabs button.active {
+    background: #7c3aed;
+    border-color: #8b5cf6;
+    color: #ffffff;
+}
+.auth-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 10px;
+}
+.auth-field label { font-size: 12px; color: #cbd5e1; }
+.auth-field input {
+    background: #0b0f17;
+    border: 1px solid #334155;
+    border-radius: 7px;
+    padding: 8px 10px;
+    color: #f1f5f9;
+    font-size: 13px;
+}
+.auth-msg {
+    color: #fca5a5;
+    font-size: 12px;
+    min-height: 18px;
+    margin-bottom: 8px;
+}
+.auth-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+@media (max-width: 980px) {
+    .workspace-body { grid-template-columns: 1fr; }
+    #blocklyDiv { min-height: 320px; border-right: 0; border-bottom: 1px solid #263145; }
+}
+@media (max-width: 920px) {
+    .proj-main-grid, .two-col { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+    .bottom { height: 170px; grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header>
+    <div class="brand">
+        <div class="logo">🧩</div>
+        <div>
+            <h2>Blockly Studio</h2>
+            <small>HOME · DARK STUDIO · STAGE · TURTLE · MUSIC · QUIZ</small>
+        </div>
+    </div>
+
+    <div class="actions">
+        <span class="badge" id="userBadge">Khách</span>
+        <button type="button" id="loginBtn" onclick="openAuth('login')">Đăng nhập</button>
+        <button type="button" id="registerBtn" onclick="openAuth('register')">Đăng ký</button>
+        <button type="button" id="logoutBtn" onclick="logoutUser()" style="display:none">Đăng xuất</button>
+
+        <button type="button" onclick="switchView('home')">Trang chủ</button>
+        <button type="button" onclick="switchView('projectPage')">Trang Project</button>
+        <button type="button" onclick="switchView('hub')">Thư viện &amp; Profile</button>
+        <button type="button" onclick="switchView('class')">Lớp học</button>
+        <button type="button" onclick="createNewProject()">+ Dự án mới</button>
+        <button type="button" onclick="saveCurrentProject()">Lưu</button>
+        <button type="button" onclick="triggerImport()">Import</button>
+        <button type="button" onclick="downloadXml()">Tải XML</button>
+        <button type="button" onclick="clearWs()">Xóa</button>
+        <button type="button" class="run" onclick="runWorkspaceCode()">▶ CHẠY CODE</button>
+    </div>
+</header>
+<input type="file" id="importFileInput" accept=".xml,.json,.txt" style="display:none" onchange="handleImportFile(event)">
+
+<section id="homeView" class="page-view">
+    <div class="wrap">
+        <div class="proj-header">
+            <div class="proj-title-group">
+                <div class="proj-thumb">🏠</div>
+                <div>
+                    <h1>Chào mừng đến Blockly Studio</h1>
+                    <small>Lắp khối lệnh, vẽ Rùa, tự build Maze, chơi nhạc và làm đố vui.</small>
+                </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="primary" onclick="createNewProject()">+ Dự án mới</button>
+                <button type="button" class="run" onclick="enterInsideWorkspace()">▶ Mở Workspace</button>
+            </div>
+        </div>
+
+        <div class="two-col">
+            <div class="card">
+                <h3>Đi nhanh tới</h3>
+                <div class="list-stack">
+                    <button type="button" onclick="switchView('projectPage')">📄 Trang Project</button>
+                    <button type="button" onclick="switchView('hub')">📚 Thư viện &amp; Profile</button>
+                    <button type="button" onclick="switchView('class')">🏫 Lớp học</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Dự án gần đây</h3>
+                <div id="homeRecentProjects" class="list-stack"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="projectPageView" class="page-view">
+    <div class="wrap">
+        <div class="proj-header">
+            <div class="proj-title-group">
+                <div class="proj-thumb">🚀</div>
+                <div>
+                    <h1 id="ppTitle">Dự án</h1>
+                    <small>by <button type="button" class="link-user" id="ppAuthorBtn" onclick="openAuthorProfile()">@creator</button> · <span id="ppDate"></span></small>
+                </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" onclick="switchView('home')">🏠 Trang chủ</button>
+                <button type="button" class="primary" onclick="enterInsideWorkspace()">⟳ Xem bên trong</button>
+                <button type="button" onclick="editProjectInfo()">Sửa mô tả</button>
+                <button type="button" onclick="addQuestionToActiveProject()">+ Đặt câu hỏi</button>
+            </div>
+        </div>
+
+        <div class="proj-main-grid">
+            <div class="stage-card">
+                <div class="stage-toolbar">
+                    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                        <button type="button" class="run" onclick="runStagePreview()">▶ Chạy</button>
+                        <button type="button" class="danger" onclick="stopStagePreview()">⏹ Dừng</button>
+                        <select id="stageModeSelect" onchange="changeStageMode(this.value)">
+                            <option value="turtle">🐢 Turtle</option>
+                            <option value="maze">🗺️ Tự build Maze</option>
+                            <option value="music">🎵 Music</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="stage-screen" id="stageScreen">
+                    <div id="stageText">Nhấn ▶ Chạy để chạy thử hoặc bấm ⟳ Xem bên trong để lắp khối lệnh.</div>
+                    <canvas id="stageCanvas" width="450" height="228" style="display:block;margin-top:8px;background:#ffffff;border-radius:8px;border:1px solid #334155;max-width:100%;"></canvas>
+
+                    <div id="mazeBuilderBar" style="display:none;margin-top:8px;gap:6px;flex-wrap:wrap;align-items:center;">
+                        <span style="font-size:11px;color:#94a3b8;">Vẽ Maze:</span>
+                        <button type="button" onclick="setMazeTool(1)">Đường</button>
+                        <button type="button" onclick="setMazeTool(2)">Xuất phát</button>
+                        <button type="button" onclick="setMazeTool(3)">Đích</button>
+                        <button type="button" onclick="setMazeTool(0)">Tường/Xóa</button>
+                        <button type="button" onclick="resetMazeToDefault()">Mê cung mẫu</button>
+                    </div>
+                </div>
+
+                <div class="stage-footer">
+                    <div class="stats-row">
+                        <button type="button" class="stat-btn" id="likeBtn" onclick="toggleStat('likes')">♥ <span id="likeCount">0</span></button>
+                        <button type="button" class="stat-btn" id="favBtn" onclick="toggleStat('favs')">★ <span id="favCount">0</span></button>
+                        <span>⟳ <span id="remixCount">0</span></span>
+                        <span>👁 <span id="viewCount">0</span></span>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button type="button" class="primary" onclick="remixCurrentProject()">⟳ Phối lại</button>
+                        <button type="button" class="primary" onclick="copyShareLink()">🔗 Sao chép liên kết</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-col">
+                <div class="info-box">
+                    <h3>Chỉ dẫn</h3>
+                    <div class="info-panel" id="ppInstructions"></div>
+                </div>
+                <div class="info-box">
+                    <h3>Chú thích và Dẫn nguồn</h3>
+                    <div class="info-panel" id="ppCredits"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                <h3 style="margin:0;">Đố vui trong Project (Dễ / Trung bình / Khó)</h3>
+                <button type="button" class="primary" onclick="addQuestionToActiveProject()">+ Thêm câu hỏi &amp; chọn độ khó</button>
+            </div>
+            <div id="projectQuestionsList" class="list-stack"></div>
+        </div>
+
+        <div class="two-col">
+            <div class="card">
+                <h3>Các bản phối lại (<span id="remixListCount">0</span>)</h3>
+                <div id="remixList" class="list-stack"></div>
+            </div>
+
+            <div class="card">
+                <h3>Chat &amp; Bình luận dự án</h3>
+                <div id="projectChatList" class="list-stack"></div>
+                <form class="chat-form" onsubmit="sendProjectChat(event)">
+                    <input type="text" id="projectChatInput" placeholder="Nhập tin nhắn / bình luận..." required>
+                    <button type="submit" class="primary">Gửi</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div id="workspaceView">
+    <div class="format-bar">
+        <button type="button" class="format-tab active" data-format="blocks">🧩 Blocks</button>
+        <button type="button" class="format-tab" data-format="javascript">JavaScript</button>
+        <button type="button" class="format-tab" data-format="python">Python</button>
+        <button type="button" class="format-tab" data-format="php">PHP</button>
+        <button type="button" class="format-tab" data-format="lua">Lua</button>
+        <button type="button" class="format-tab" data-format="dart">Dart</button>
+        <button type="button" class="format-tab" data-format="xml">XML</button>
+        <button type="button" class="format-tab" data-format="json">JSON</button>
+        <select id="wsLangSelect" onchange="switchWorkspaceLanguage(this.value)" title="Ngôn ngữ khối Blockly">
+            <option value="vi" selected>🇻🇳 Tiếng Việt (WS)</option>
+            <option value="en">🇺🇸 English (WS)</option>
+        </select>
+    </div>
+
+    <div class="workspace-label">
+        <span>WORKSPACE</span>
+        <span id="status">● ĐANG TẢI</span>
+    </div>
+
+    <div class="workspace-body">
+        <div id="blocklyDiv"></div>
+        <div class="side-stage" id="workspaceStageHost"></div>
+    </div>
+
+    <div class="bottom">
+        <section class="panel">
+            <div class="panel-title">▶ OUTPUT</div>
+            <div id="output">Đang khởi tạo...</div>
+        </section>
+        <section class="panel">
+            <div class="panel-title" id="codeTitle">〈/〉 CODE</div>
+            <div id="code">// Mã nguồn xuất hiện ở đây</div>
+        </section>
+    </div>
+</div>
+
+<section id="hubView" class="page-view">
+    <div class="wrap">
+        <div class="proj-header">
+            <div id="profileSummary"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" onclick="pickAvatar()">Đổi avatar</button>
+                <button type="button" onclick="editProfile()">Sửa profile</button>
+                <button type="button" class="primary" onclick="createNewProject()">+ Dự án mới</button>
+                <button type="button" onclick="switchView('home')">🏠 Trang chủ</button>
+                <button type="button" class="run" onclick="switchView('projectPage')">← Trang Project</button>
+            </div>
+        </div>
+        <input type="file" id="avatarFile" accept="image/*" style="display:none" onchange="onAvatarSelected(event)">
+
+        <div class="card">
+            <h3>Danh sách Project</h3>
+            <div id="hubProjectsList" class="list-stack"></div>
+        </div>
+    </div>
+</section>
+
+<section id="classView" class="page-view">
+    <div class="wrap">
+        <div class="proj-header">
+            <h3 style="margin:0;">Lớp học</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="primary" onclick="createClassRoom()">+ Tạo lớp</button>
+                <button type="button" onclick="joinClassByCode()">Nhập mã lớp</button>
+                <button type="button" onclick="switchView('home')">🏠 Trang chủ</button>
+                <button type="button" class="run" onclick="switchView('projectPage')">← Trang Project</button>
+            </div>
+        </div>
+        <div id="classReceivedBox" class="card"></div>
+        <div id="classroomsContainer" class="list-stack"></div>
+    </div>
+</section>
+
+<div class="auth-modal-bg" id="authModal" onclick="onAuthBackdropClick(event)">
+    <div class="auth-modal-box">
+        <div class="auth-top">
+            <h3 id="authTitle">Đăng nhập</h3>
+            <button type="button" class="auth-close" onclick="closeAuth()">✕</button>
+        </div>
+
+        <div class="auth-tabs">
+            <button type="button" id="tabLogin" class="active" onclick="openAuth('login')">Đăng nhập</button>
+            <button type="button" id="tabRegister" onclick="openAuth('register')">Đăng ký</button>
+        </div>
+
+        <form onsubmit="submitAuth(event)">
+            <div class="auth-field">
+                <label for="authUser">Tên tài khoản</label>
+                <input type="text" id="authUser" placeholder="Ví dụ: quan123" required>
+            </div>
+            <div class="auth-field">
+                <label for="authPass">Mật khẩu</label>
+                <input type="password" id="authPass" placeholder="Nhập mật khẩu" required>
+            </div>
+            <div class="auth-msg" id="authErr"></div>
+            <div class="auth-actions">
+                <button type="button" onclick="closeAuth()">Hủy</button>
+                <button type="submit" class="run" id="authSubmitBtn">Đăng nhập</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+const CDN_LIST = [
+    "https://unpkg.com/blockly@11.2.2/",
+    "https://cdn.jsdelivr.net/npm/blockly@11.2.2/"
+];
+let activeCdn = CDN_LIST[0];
+
+const K_USER = "bs_v12_user";
+const K_USERS = "bs_v12_users";
+const K_PROFILES = "bs_v12_profiles";
+const K_PROJECTS = "bs_v12_projects";
+const K_ACTIVE_PID = "bs_v12_active_pid";
+const K_CLASSES = "bs_v12_classes";
+const K_INBOX = "bs_v12_inbox";
+const K_MAZE = "bs_v12_maze_grid";
+
+let workspace = null;
+let generators = {};
+let selectedFormat = "blocks";
+let wsLang = "vi";
+let authMode = "login";
+let currentView = "home";
+let stopExecutionFlag = false;
+
+const GRID_COLS = 11;
+const GRID_ROWS = 6;
+const CELL_SIZE = 38;
+let mazeTool = 1;
+let isDrawingMaze = false;
+
+const simState = {
+    mode: "turtle",
+    x: 225,
+    y: 114,
+    angle: -90,
+    penDown: true,
+    penWidth: 2,
+    visible: true,
+    fontFamily: "Arial",
+    fontSize: 18,
+    fontStyle: "normal",
+    instrument: "piano",
+    mazeGrid: loadMazeGrid(),
+    mazePos: { col: 1, row: 4, dir: 0 },
+    mazeTrail: [],
+    reachedGoal: false,
+    notesPlayed: 0,
+    logs: []
+};
+
+function loadJson(key, fallback) {
+    try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+    } catch {
+        return fallback;
+    }
+}
+
+function saveJson(key, val) {
+    try {
+        localStorage.setItem(key, JSON.stringify(val));
+    } catch {}
+}
+
+function esc(v) {
+    return String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
+
+function getCurrentUser() {
+    return localStorage.getItem(K_USER) || "";
+}
+
+function getProfile(username) {
+    const key = username || getCurrentUser() || "guest";
+    const map = loadJson(K_PROFILES, {});
+    const p = map[key] || {};
+    return {
+        displayName: p.displayName || (key === "guest" ? "Khách" : key),
+        bio: p.bio || "",
+        avatar: p.avatar || "",
+        following: Array.isArray(p.following) ? p.following : []
+    };
+}
+
+function getCurrentCreatorName() {
+    const me = getCurrentUser();
+    if (!me) return "Khách";
+    const p = getProfile(me);
+    return (p && p.displayName) ? p.displayName : me;
+}
+
+function requireAccount() {
+    if (getCurrentUser()) return true;
+    const msg = "Bạn cần phải có tài khoản";
+    const out = document.getElementById("output");
+    const st = document.getElementById("stageText");
+    if (out) out.textContent = msg;
+    if (st) st.textContent = msg;
+    openAuth("login", msg);
+    return false;
+}
+
+function getFollowerCount(targetUser) {
+    if (!targetUser || targetUser === "guest") return 0;
+    const map = loadJson(K_PROFILES, {});
+    return Object.values(map).filter(p => Array.isArray(p?.following) && p.following.includes(targetUser)).length;
+}
+
+function makeDefaultMaze() {
+    const g = Array.from({ length: GRID_ROWS }, () => Array(GRID_COLS).fill(0));
+    for (let c = 1; c <= 5; c++) g[4][c] = 1;
+    for (let r = 1; r <= 4; r++) g[r][3] = 1;
+    for (let c = 3; c <= 8; c++) g[1][c] = 1;
+    g[4][1] = 2;
+    g[1][8] = 3;
+    return g;
+}
+
+function loadMazeGrid() {
+    const g = loadJson(K_MAZE, null);
+    return Array.isArray(g) && g.length === GRID_ROWS ? g : makeDefaultMaze();
+}
+
+function saveMazeGrid() {
+    saveJson(K_MAZE, simState.mazeGrid);
+    renderCanvasStage();
+}
+
+function setMazeTool(tool) {
+    mazeTool = Number(tool);
+}
+
+function resetMazeToDefault() {
+    simState.mazeGrid = makeDefaultMaze();
+    saveMazeGrid();
+    resetSim("maze");
+}
+
+function findMazeCell(code) {
+    for (let r = 0; r < GRID_ROWS; r++) {
+        for (let c = 0; c < GRID_COLS; c++) {
+            if (simState.mazeGrid[r][c] === code) return { col: c, row: r };
+        }
+    }
+    return null;
+}
+
+function applyMazeCell(col, row) {
+    if (row < 0 || row >= GRID_ROWS || col < 0 || col >= GRID_COLS) return;
+    if (mazeTool === 2 || mazeTool === 3) {
+        for (let r = 0; r < GRID_ROWS; r++) {
+            for (let c = 0; c < GRID_COLS; c++) {
+                if (simState.mazeGrid[r][c] === mazeTool) simState.mazeGrid[r][c] = 1;
+            }
+        }
+    }
+    simState.mazeGrid[row][col] = mazeTool;
+    saveMazeGrid();
+    resetSim("maze");
+}
+
+function normalizeLevel(raw) {
+    const t = String(raw || "").trim().toLowerCase();
+    if (t === "khó" || t === "kho") return "Khó";
+    if (t === "trung bình" || t === "trung binh" || t === "tb") return "Trung bình";
+    return "Dễ";
+}
+
+function levelBadgeClass(lv) {
+    if (lv === "Khó") return "lv-hard";
+    if (lv === "Trung bình") return "lv-med";
+    return "lv-easy";
+}
+
+function seedDefaultProject() {
+    let list = loadJson(K_PROJECTS, []);
+    if (!Array.isArray(list) || list.length === 0) {
+        list = [{
+            id: "proj_default_1",
+            title: "Project đầu tiên",
+            author: "Khách",
+            dateText: "23/12/2026",
+            instructions: "- Chọn chế độ Turtle, Tự build Maze hoặc Music\n- Lắp khối lệnh bên trong Workspace\n- Tạo hoặc trả lời câu hỏi đố vui bên dưới",
+            credits: "Blockly Studio",
+            parentId: null,
+            views: 1,
+            likes: 0,
+            favs: 0,
+            likedBy: [],
+            favedBy: [],
+            comments: [],
+            questions: [
+                { id: "q_1", level: "Dễ", question: "Con mèo có mấy chân?", answer: "4" },
+                { id: "q_2", level: "Trung bình", question: "Điểm đích trong Maze có màu gì?", answer: "đỏ" },
+                { id: "q_3", level: "Khó", question: "Nêu 1 đặc điểm của Con vịt.", answer: "mỏ" }
+            ],
+            workspace: {
+                blocks: {
+                    languageVersion: 0,
+                    blocks: [{ type: "turtle_move_dir", x: 40, y: 40, fields: { DIR: "forward", STEPS: 10 } }]
+                }
+            }
+        }];
+        saveJson(K_PROJECTS, list);
+    }
+    if (!localStorage.getItem(K_ACTIVE_PID)) {
+        localStorage.setItem(K_ACTIVE_PID, list[0].id);
+    }
+    return list;
+}
+
+function getProjects() {
+    return seedDefaultProject();
+}
+
+function setProjects(list) {
+    saveJson(K_PROJECTS, Array.isArray(list) ? list : []);
+}
+
+function getActiveProject() {
+    const list = getProjects();
+    const activeId = localStorage.getItem(K_ACTIVE_PID);
+    const found = list.find(p => p.id === activeId) || list[0];
+    if (found) localStorage.setItem(K_ACTIVE_PID, found.id);
+    return found;
+}
+
+function setActiveProjectId(id) {
+    if (!id) return;
+    localStorage.setItem(K_ACTIVE_PID, id);
+    const list = getProjects();
+    const proj = list.find(p => p.id === id);
+    if (proj) {
+        proj.views = Number(proj.views || 0) + 1;
+        setProjects(list);
+    }
+    loadProjectIntoWorkspace(proj);
+    renderProjectPage();
+    renderHomeView();
+}
+
+function loadProjectIntoWorkspace(proj) {
+    if (!workspace || !proj || !window.Blockly) return;
+    try {
+        workspace.clear();
+        if (proj.workspace) {
+            Blockly.serialization.workspaces.load(proj.workspace, workspace);
+        }
+        updateCode();
+    } catch {
+        workspace.clear();
+    }
+}
+
+function syncWorkspaceToActiveProject() {
+    if (!workspace || !window.Blockly) return;
+    const list = getProjects();
+    const active = getActiveProject();
+    if (!active) return;
+    const idx = list.findIndex(p => p.id === active.id);
+    if (idx === -1) return;
+    try {
+        list[idx].workspace = Blockly.serialization.workspaces.save(workspace);
+        setProjects(list);
+    } catch {}
+}
+
+function createNewProject() {
+    if (!requireAccount()) return;
+    const list = getProjects();
+    const titleInput = prompt("Tên dự án mới:", "Dự án mới");
+    if (titleInput === null) return;
+
+    const creator = getCurrentCreatorName();
+    const newId = "proj_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+    const newProj = {
+        id: newId,
+        title: titleInput.trim() || "Dự án mới",
+        author: creator,
+        dateText: "23/12/2026",
+        instructions: "",
+        credits: "",
+        parentId: null,
+        views: 1,
+        likes: 0,
+        favs: 0,
+        likedBy: [],
+        favedBy: [],
+        comments: [],
+        questions: [],
+        workspace: { blocks: { languageVersion: 0, blocks: [] } }
+    };
+
+    list.unshift(newProj);
+    setProjects(list);
+    localStorage.setItem(K_ACTIVE_PID, newId);
+    loadProjectIntoWorkspace(newProj);
+    renderProjectPage();
+    renderHubView();
+    renderHomeView();
+    switchView("workspace");
+    const out = document.getElementById("output");
+    if (out) out.textContent = `✓ Đã tạo "${newProj.title}" bởi @${creator}.`;
+}
+
+function enterInsideWorkspace() {
+    const proj = getActiveProject();
+    if (!proj) return;
+    loadProjectIntoWorkspace(proj);
+    switchView("workspace");
+    const out = document.getElementById("output");
+    if (out) out.textContent = `Đang xem bên trong "${proj.title}".`;
+}
+
+function editProjectInfo() {
+    if (!requireAccount()) return;
+    const list = getProjects();
+    const proj = getActiveProject();
+    if (!proj) return;
+    const idx = list.findIndex(p => p.id === proj.id);
+    if (idx === -1) return;
+
+    const nextTitle = prompt("Tên project:", proj.title);
+    if (nextTitle === null) return;
+    const nextInst = prompt("Chỉ dẫn:", proj.instructions || "");
+    if (nextInst === null) return;
+    const nextCred = prompt("Chú thích và Dẫn nguồn:", proj.credits || "");
+    if (nextCred === null) return;
+
+    list[idx].title = nextTitle.trim() || proj.title;
+    list[idx].instructions = nextInst.trim();
+    list[idx].credits = nextCred.trim();
+    setProjects(list);
+    renderProjectPage();
+    renderHomeView();
+}
+
+function addQuestionToActiveProject() {
+    if (!requireAccount()) return;
+    const list = getProjects();
+    const proj = getActiveProject();
+    if (!proj) return;
+    const idx = list.findIndex(p => p.id === proj.id);
+    if (idx === -1) return;
+
+    const levelRaw = prompt("Chọn độ khó câu hỏi (Dễ / Trung bình / Khó):", "Dễ");
+    if (levelRaw === null) return;
+    const level = normalizeLevel(levelRaw);
+
+    const question = prompt("Nhập nội dung câu hỏi:", "");
+    if (!question || !question.trim()) return;
+
+    const answer = prompt("Đáp án hoặc từ khóa đúng:", "");
+    if (answer === null) return;
+
+    list[idx].questions = Array.isArray(list[idx].questions) ? list[idx].questions : [];
+    list[idx].questions.push({
+        id: "q_" + Date.now() + "_" + Math.floor(Math.random() * 100),
+        level,
+        question: question.trim(),
+        answer: answer.trim()
+    });
+    setProjects(list);
+    renderProjectPage();
+}
+
+function changeQuestionLevel(qId, nextLevel) {
+    if (!requireAccount()) {
+        renderProjectPage();
+        return;
+    }
+    const list = getProjects();
+    const proj = getActiveProject();
+    if (!proj) return;
+    const idx = list.findIndex(p => p.id === proj.id);
+    if (idx === -1) return;
+    const q = (list[idx].questions || []).find(item => item.id === qId);
+    if (!q) return;
+    q.level = normalizeLevel(nextLevel);
+    setProjects(list);
+    renderProjectPage();
+}
+
+function checkProjectQuestion(qId) {
+    const proj = getActiveProject();
+    const q = proj?.questions?.find(item => item.id === qId);
+    const inp = document.getElementById("qAns_" + qId);
+    const resEl = document.getElementById("qRes_" + qId);
+    if (!q || !inp || !resEl) return;
+
+    const guess = inp.value.trim().toLowerCase();
+    const expected = (q.answer || "").trim().toLowerCase();
+    if (!guess) {
+        resEl.textContent = "Hãy nhập câu trả lời trước.";
+        return;
+    }
+    const ok = expected ? guess.includes(expected) : guess.length > 0;
+    resEl.textContent = ok ? `✓ Đúng (${q.level})!` : `✗ Chưa đúng (${q.level}), thử lại nhé.`;
+}
+
+function toggleStat(kind) {
+    const actor = getCurrentUser() || "guest_session";
+    const list = getProjects();
+    const proj = getActiveProject();
+    if (!proj) return;
+    const idx = list.findIndex(p => p.id === proj.id);
+    if (idx === -1) return;
+
+    const key = kind === "likes" ? "likedBy" : "favedBy";
+    const arr = Array.isArray(list[idx][key]) ? list[idx][key] : [];
+    const pos = arr.indexOf(actor);
+    if (pos >= 0) {
+        arr.splice(pos, 1);
+        list[idx][kind] = Math.max(0, Number(list[idx][kind] || 0) - 1);
+    } else {
+        arr.push(actor);
+        list[idx][kind] = Number(list[idx][kind] || 0) + 1;
+    }
+    list[idx][key] = arr;
+    setProjects(list);
+    renderProjectPage();
+}
+
+function remixCurrentProject() {
+    if (!requireAccount()) return;
+    syncWorkspaceToActiveProject();
+    const list = getProjects();
+    const source = getActiveProject();
+    if (!source) return;
+
+    const creator = getCurrentCreatorName();
+    const newId = "proj_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+
+    let wsCopy;
+    try {
+        wsCopy = JSON.parse(JSON.stringify(source.workspace || { blocks: { languageVersion: 0, blocks: [] } }));
+    } catch {
+        wsCopy = { blocks: { languageVersion: 0, blocks: [] } };
+    }
+
+    const remixed = {
+        id: newId,
+        title: `${source.title} (bản sao)`,
+        author: creator,
+        dateText: "23/12/2026",
+        instructions: source.instructions || "",
+        credits: `${source.credits || ""}\nBản sao từ: ${source.title} (@${source.author})`.trim(),
+        parentId: source.id,
+        views: 1,
+        likes: 0,
+        favs: 0,
+        likedBy: [],
+        favedBy: [],
+        comments: [],
+        questions: Array.isArray(source.questions) ? JSON.parse(JSON.stringify(source.questions)) : [],
+        workspace: wsCopy
+    };
+
+    list.unshift(remixed);
+    setProjects(list);
+    localStorage.setItem(K_ACTIVE_PID, newId);
+    loadProjectIntoWorkspace(remixed);
+    renderProjectPage();
+    renderHubView();
+    renderHomeView();
+    const st = document.getElementById("stageText");
+    if (st) st.textContent = `✓ Đã tạo bản sao "${remixed.title}" bởi @${creator}.`;
+}
+
+function copyShareLink() {
+    const proj = getActiveProject();
+    if (!proj) return;
+    const url = `${window.location.href.split("#")[0]}#project=${proj.id}`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).catch(() => {});
+    }
+    const st = document.getElementById("stageText");
+    if (st) st.textContent = `🔗 Liên kết dự án: ${url}`;
+}
+
+function sendProjectChat(event) {
+    event.preventDefault();
+    if (!requireAccount()) return;
+    const inp = document.getElementById("projectChatInput");
+    const text = (inp?.value || "").trim();
+    if (!text) return;
+
+    const sender = getCurrentCreatorName();
+    const list = getProjects();
+    const proj = getActiveProject();
+    if (!proj) return;
+    const idx = list.findIndex(p => p.id === proj.id);
+    if (idx === -1) return;
+
+    list[idx].comments = Array.isArray(list[idx].comments) ? list[idx].comments : [];
+    list[idx].comments.push({
+        id: "cmt_" + Date.now(),
+        user: sender,
+        text,
+        time: new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })
+    });
+    setProjects(list);
+    if (inp) inp.value = "";
+    renderProjectPage();
+}
+
+function openAuthorProfile() {
+    switchView("hub");
+}
+
+function mountStageIntoActiveView() {
+    const stageCard = document.querySelector("#projectPageView .stage-card");
+    const wsHost = document.getElementById("workspaceStageHost");
+    const gridHost = document.querySelector("#projectPageView .proj-main-grid");
+    if (!stageCard || !wsHost || !gridHost) return;
+
+    if (currentView === "workspace") {
+        if (stageCard.parentElement !== wsHost) wsHost.appendChild(stageCard);
+    } else {
+        if (stageCard.parentElement !== gridHost) gridHost.prepend(stageCard);
+    }
+    renderCanvasStage();
+}
+
+function renderHomeView() {
+    const host = document.getElementById("homeRecentProjects");
+    if (!host) return;
+    const list = getProjects().slice(0, 4);
+    host.innerHTML = list.map(proj => `
+        <div class="item-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div>
+                <strong>${esc(proj.title)}</strong>
+                <div style="font-size:12px;color:#94a3b8;">bởi @${esc(proj.author)} · ${esc(proj.dateText || "")}</div>
+            </div>
+            <div style="display:flex;gap:6px;">
+                <button type="button" onclick="setActiveProjectId('${esc(proj.id)}');switchView('projectPage');">Mở</button>
+                <button type="button" class="primary" onclick="setActiveProjectId('${esc(proj.id)}');enterInsideWorkspace();">Code</button>
+            </div>
+        </div>
+    `).join("");
+}
+
+function renderProjectPage() {
+    const list = getProjects();
+    const proj = getActiveProject();
+    if (!proj) return;
+
+    const remixes = list.filter(p => p.parentId === proj.id);
+    const actor = getCurrentUser() || "guest_session";
+    const liked = Array.isArray(proj.likedBy) && proj.likedBy.includes(actor);
+    const faved = Array.isArray(proj.favedBy) && proj.favedBy.includes(actor);
+
+    document.getElementById("ppTitle").textContent = proj.title;
+    document.getElementById("ppAuthorBtn").textContent = "@" + proj.author;
+    document.getElementById("ppDate").textContent = proj.dateText || "";
+    document.getElementById("ppInstructions").textContent = proj.instructions || "Chưa có chỉ dẫn.";
+    document.getElementById("ppCredits").textContent = proj.credits || "Chưa có chú thích.";
+
+    document.getElementById("likeCount").textContent = Number(proj.likes || 0);
+    document.getElementById("favCount").textContent = Number(proj.favs || 0);
+    document.getElementById("remixCount").textContent = remixes.length;
+    document.getElementById("viewCount").textContent = Number(proj.views || 0);
+    document.getElementById("likeBtn").classList.toggle("active", liked);
+    document.getElementById("favBtn").classList.toggle("active", faved);
+    document.getElementById("remixListCount").textContent = remixes.length;
+
+    const qList = Array.isArray(proj.questions) ? proj.questions : [];
+    const qHost = document.getElementById("projectQuestionsList");
+    if (!qList.length) {
+        qHost.innerHTML = `<div class="empty">Chưa có câu hỏi nào. Bấm <b>+ Thêm câu hỏi &amp; chọn độ khó</b> để tạo.</div>`;
+    } else {
+        qHost.innerHTML = qList.map((q, i) => {
+            const lv = normalizeLevel(q.level);
+            return `
+                <div class="item-row">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <div>
+                            <span class="lv-badge ${levelBadgeClass(lv)}">${esc(lv)}</span>
+                            <strong style="margin-left:6px;">Câu ${i + 1}: ${esc(q.question)}</strong>
+                        </div>
+                        <select onchange="changeQuestionLevel('${esc(q.id)}', this.value)">
+                            <option value="Dễ" ${lv === "Dễ" ? "selected" : ""}>Dễ</option>
+                            <option value="Trung bình" ${lv === "Trung bình" ? "selected" : ""}>Trung bình</option>
+                            <option value="Khó" ${lv === "Khó" ? "selected" : ""}>Khó</option>
+                        </select>
+                    </div>
+                    <div class="chat-form" style="margin-top:8px;">
+                        <input type="text" id="qAns_${esc(q.id)}" placeholder="Nhập đáp án của bạn...">
+                        <button type="button" class="run" onclick="checkProjectQuestion('${esc(q.id)}')">Kiểm tra</button>
+                    </div>
+                    <div id="qRes_${esc(q.id)}" style="margin-top:6px;font-size:12px;color:#93c5fd;"></div>
+                </div>
+            `;
+        }).join("");
+    }
+
+    const remixEl = document.getElementById("remixList");
+    if (!remixes.length) {
+        remixEl.innerHTML = `<div class="empty">Chưa có bản phối lại nào.</div>`;
+    } else {
+        remixEl.innerHTML = remixes.map(r => `
+            <div class="item-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <div>
+                    <strong>${esc(r.title)}</strong>
+                    <div style="font-size:12px;color:#94a3b8;">bởi @${esc(r.author)} · ${esc(r.dateText || "")}</div>
+                </div>
+                <button type="button" onclick="setActiveProjectId('${esc(r.id)}')">Mở</button>
+            </div>
+        `).join("");
+    }
+
+    const chatEl = document.getElementById("projectChatList");
+    const comments = Array.isArray(proj.comments) ? proj.comments : [];
+    if (!comments.length) {
+        chatEl.innerHTML = `<div class="empty">Chưa có tin nhắn nào.</div>`;
+    } else {
+        chatEl.innerHTML = comments.map(c => `
+            <div class="item-row">
+                <strong style="color:#a78bfa;">${esc(c.user)}</strong>
+                <small style="color:#94a3b8;"> · ${esc(c.time || "")}</small>
+                <div style="margin-top:4px;font-size:13px;">${esc(c.text)}</div>
+            </div>
+        `).join("");
+    }
+
+    renderCanvasStage();
+}
+
+function resetSim(mode = simState.mode) {
+    stopExecutionFlag = false;
+    simState.mode = mode;
+    simState.x = 225;
+    simState.y = 114;
+    simState.angle = -90;
+    simState.penDown = true;
+    simState.penWidth = 2;
+    simState.visible = true;
+    simState.fontFamily = "Arial";
+    simState.fontSize = 18;
+    simState.fontStyle = "normal";
+    simState.reachedGoal = false;
+    simState.notesPlayed = 0;
+    simState.logs = [];
+
+    const start = findMazeCell(2) || { col: 1, row: 4 };
+    simState.mazePos = { col: start.col, row: start.row, dir: 0 };
+    simState.mazeTrail = [{ col: start.col, row: start.row }];
+
+    const bar = document.getElementById("mazeBuilderBar");
+    if (bar) bar.style.display = mode === "maze" ? "flex" : "none";
+
+    const canvas = document.getElementById("stageCanvas");
+    const ctx = canvas?.getContext("2d");
+    if (canvas && ctx && mode !== "maze") {
+        canvas.width = 450;
+        canvas.height = 228;
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    renderCanvasStage();
+}
+
+function drawTurtleSprite(ctx) {
+    if (!ctx || !simState.visible) return;
+    const rad = (simState.angle * Math.PI) / 180;
+    ctx.save();
+    ctx.translate(simState.x, simState.y);
+    ctx.rotate(rad);
+    ctx.fillStyle = "#10b981";
+    ctx.beginPath();
+    ctx.moveTo(11, 0);
+    ctx.lineTo(-7, -6);
+    ctx.lineTo(-4, 0);
+    ctx.lineTo(-7, 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+}
+
+function renderCanvasStage() {
+    const canvas = document.getElementById("stageCanvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    if (simState.mode === "maze") {
+        canvas.width = GRID_COLS * CELL_SIZE;
+        canvas.height = GRID_ROWS * CELL_SIZE;
+        ctx.fillStyle = "#0b0f17";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        for (let r = 0; r < GRID_ROWS; r++) {
+            for (let c = 0; c < GRID_COLS; c++) {
+                const v = simState.mazeGrid[r][c];
+                const x = c * CELL_SIZE;
+                const y = r * CELL_SIZE;
+                ctx.fillStyle = v > 0 ? "#facc15" : "#1e293b";
+                ctx.fillRect(x, y, CELL_SIZE, CELL_SIZE);
+                ctx.strokeStyle = "#334155";
+                ctx.strokeRect(x, y, CELL_SIZE, CELL_SIZE);
+
+                if (v === 2) {
+                    ctx.fillStyle = "#22c55e";
+                    ctx.beginPath(); ctx.arc(x + CELL_SIZE / 2, y + CELL_SIZE / 2, 8, 0, Math.PI * 2); ctx.fill();
+                } else if (v === 3) {
+                    ctx.fillStyle = "#ef4444";
+                    ctx.beginPath(); ctx.arc(x + CELL_SIZE / 2, y + CELL_SIZE / 2, 8, 0, Math.PI * 2); ctx.fill();
+                }
+            }
+        }
+
+        if (simState.mazeTrail.length > 1) {
+            ctx.strokeStyle = "#2563eb";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            simState.mazeTrail.forEach((pt, idx) => {
+                const cx = pt.col * CELL_SIZE + CELL_SIZE / 2;
+                const cy = pt.row * CELL_SIZE + CELL_SIZE / 2;
+                if (idx === 0) ctx.moveTo(cx, cy);
+                else ctx.lineTo(cx, cy);
+            });
+            ctx.stroke();
+        }
+
+        const px = simState.mazePos.col * CELL_SIZE + CELL_SIZE / 2;
+        const py = simState.mazePos.row * CELL_SIZE + CELL_SIZE / 2;
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI * 2); ctx.fill();
+        return;
+    }
+
+    drawTurtleSprite(ctx);
+}
+
+function changeStageMode(mode) {
+    resetSim(mode);
+    const st = document.getElementById("stageText");
+    if (!st) return;
+    st.textContent =
+        mode === "maze"
+            ? "Chế độ Tự build Maze: bấm công cụ để vẽ mê cung rồi chạy khối lệnh."
+            : mode === "music"
+            ? "Chế độ Music: dùng khối Chọn nhạc cụ, Chơi nốt, Nghỉ để tạo giai điệu."
+            : "Chế độ Turtle: dùng khối Rùa để vẽ hình, đổi bút, in chữ trên sân khấu.";
+}
+
+function stepSim(steps = 1, dir = "forward") {
+    if (stopExecutionFlag) return;
+    const raw = Number(steps) || 0;
+    const signed = dir === "backward" ? -raw : raw;
+
+    if (simState.mode === "maze") {
+        const dirs = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+        const count = Math.max(1, Math.abs(Math.round(signed)));
+        const stepSign = signed < 0 ? -1 : 1;
+        for (let i = 0; i < count; i++) {
+            const dIdx = (((simState.mazePos.dir + (stepSign < 0 ? 2 : 0)) % 4) + 4) % 4;
+            const [dc, dr] = dirs[dIdx];
+            const nc = simState.mazePos.col + dc;
+            const nr = simState.mazePos.row + dr;
+            if (nr < 0 || nr >= GRID_ROWS || nc < 0 || nc >= GRID_COLS || simState.mazeGrid[nr][nc] === 0) {
+                break;
+            }
+            simState.mazePos.col = nc;
+            simState.mazePos.row = nr;
+            simState.mazeTrail.push({ col: nc, row: nr });
+            if (simState.mazeGrid[nr][nc] === 3) simState.reachedGoal = true;
+        }
+        renderCanvasStage();
+        return;
+    }
+
+    const canvas = document.getElementById("stageCanvas");
+    const ctx = canvas?.getContext("2d");
+    const rad = (simState.angle * Math.PI) / 180;
+    const nx = simState.x + Math.cos(rad) * signed;
+    const ny = simState.y + Math.sin(rad) * signed;
+
+    if (ctx && simState.penDown) {
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = simState.penWidth;
+        ctx.beginPath();
+        ctx.moveTo(simState.x, simState.y);
+        ctx.lineTo(nx, ny);
+        ctx.stroke();
+    }
+    simState.x = nx;
+    simState.y = ny;
+    renderCanvasStage();
+}
+
+function turnSim(deg = 90, hand = "right") {
+    if (stopExecutionFlag) return;
+    const d = Number(deg) || 0;
+    const signed = hand === "left" ? -d : d;
+    if (simState.mode === "maze") {
+        const quarter = ((Math.round(signed / 90) % 4) + 4) % 4;
+        simState.mazePos.dir = (simState.mazePos.dir + quarter) % 4;
+        renderCanvasStage();
+        return;
+    }
+    simState.angle = (simState.angle + signed) % 360;
+    renderCanvasStage();
+}
+
+function setPenWidthSim(w = 1) {
+    simState.penWidth = Math.max(1, Number(w) || 1);
+}
+
+function setPenStateSim(state = "down") {
+    simState.penDown = state !== "up";
+}
+
+function setTurtleVisibilitySim(vis = "show") {
+    simState.visible = vis !== "hide";
+    renderCanvasStage();
+}
+
+function printOnStageSim(text = "") {
+    if (stopExecutionFlag) return;
+    const msg = String(text ?? "");
+    simState.logs.push(msg);
+    const canvas = document.getElementById("stageCanvas");
+    const ctx = canvas?.getContext("2d");
+    if (!ctx) return;
+    const weight = simState.fontStyle === "bold" ? "bold " : simState.fontStyle === "italic" ? "italic " : "";
+    ctx.fillStyle = "#0f172a";
+    ctx.font = `${weight}${simState.fontSize}px ${simState.fontFamily}`;
+    ctx.fillText(msg, simState.x, simState.y);
+}
+
+function setFontStyleSim(family = "Arial", size = 18, style = "normal") {
+    if (family) simState.fontFamily = family;
+    if (size) simState.fontSize = Math.max(8, Number(size) || 18);
+    if (style) simState.fontStyle = style;
+}
+
+function drawCircleSim(radius = 30) {
+    if (stopExecutionFlag) return;
+    const canvas = document.getElementById("stageCanvas");
+    const ctx = canvas?.getContext("2d");
+    if (!ctx) return;
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineWidth = simState.penWidth;
+    ctx.beginPath();
+    ctx.arc(simState.x, simState.y, Math.max(8, Number(radius) || 30), 0, Math.PI * 2);
+    ctx.stroke();
+}
+
+function setInstrumentSim(inst = "piano") {
+    simState.instrument = inst || "piano";
+    simState.logs.push(`Nhạc cụ: ${simState.instrument}`);
+}
+
+function restBeatSim(restType = "quarter") {
+    simState.logs.push(`Nghỉ: ${restType}`);
+}
+
+function playNoteSim(note = "C4", beats = 0.35) {
+    if (stopExecutionFlag) return;
+    simState.notesPlayed += 1;
+    simState.logs.push(`Nốt ${note} (${simState.instrument})`);
+    const freqMap = { C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.0, A4: 440.0, B4: 493.88, C5: 523.25 };
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    try {
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const typeMap = { piano: "triangle", marimba: "sine", synth: "sawtooth", flute: "sine" };
+        osc.type = typeMap[simState.instrument] || "triangle";
+        osc.frequency.value = freqMap[note] || 440;
+        gain.gain.value = 0.14;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + Math.max(0.1, Number(beats) || 0.35));
+    } catch {}
+}
+
+function checkAnimalCard(animal, legs, traits) {
+    console.log(`${animal} | chân: ${legs} | đặc điểm: ${(traits || []).join(", ") || "không có"}`);
+}
+
+function executeJsFromWorkspace() {
+    if (!workspace || !generators.javascript) {
+        return "Trình biên dịch JavaScript chưa sẵn sàng.";
+    }
+    const code = generators.javascript.workspaceToCode(workspace);
+    if (!code || !code.trim()) {
+        return "Chưa có khối lệnh nào trên workspace.";
+    }
+    const logs = [];
+    const origLog = console.log;
+    console.log = (...args) => {
+        origLog(...args);
+        logs.push(args.map(a => (typeof a === "object" && a !== null ? JSON.stringify(a) : String(a))).join(" "));
+    };
+    try {
+        new Function(code)();
+        if (simState.logs.length) {
+            logs.push(...simState.logs);
+        }
+        if (simState.mode === "maze" && simState.reachedGoal) {
+            logs.push("🎉 Đã đi tới đích trong Maze!");
+        }
+        return logs.length ? logs.join("\n") : "Chạy xong.";
+    } catch (err) {
+        return "Lỗi chạy code: " + err.message;
+    } finally {
+        console.log = origLog;
+    }
+}
+
+function runStagePreview() {
+    const mode = document.getElementById("stageModeSelect")?.value || "turtle";
+    resetSim(mode);
+    const res = executeJsFromWorkspace();
+    const st = document.getElementById("stageText");
+    if (st) st.textContent = res;
+}
+
+function stopStagePreview() {
+    stopExecutionFlag = true;
+    const st = document.getElementById("stageText");
+    if (st) st.textContent = "⏹ Đã dừng.";
+}
+
+function runWorkspaceCode() {
+    switchView("workspace");
+    document.body.classList.remove("blocks-only");
+    resizeWs();
+    resetSim(simState.mode);
+    const res = executeJsFromWorkspace();
+    document.getElementById("output").textContent = res;
+    document.getElementById("status").textContent = "● XONG";
+}
+
+function saveCurrentProject() {
+    if (!requireAccount()) return;
+    if (!workspace || !window.Blockly) return;
+    const list = getProjects();
+    const active = getActiveProject();
+    if (!active) return;
+    const idx = list.findIndex(p => p.id === active.id);
+    if (idx === -1) return;
+
+    const nameInput = prompt("Tên project:", list[idx].title);
+    if (nameInput === null) return;
+    list[idx].title = nameInput.trim() || list[idx].title;
+    list[idx].workspace = Blockly.serialization.workspaces.save(workspace);
+    setProjects(list);
+    renderProjectPage();
+    renderHubView();
+    renderHomeView();
+    switchView("workspace");
+    document.getElementById("output").textContent = `✓ Đã lưu "${list[idx].title}".`;
+}
+
+function triggerImport() {
+    const inp = document.getElementById("importFileInput");
+    if (!inp || !workspace) return;
+    inp.value = "";
+    inp.click();
+}
+
+function importWorkspaceFromText(text) {
+    if (!workspace || !window.Blockly) return false;
+    const trimmed = String(text || "").trim();
+    if (!trimmed) return false;
+
+    workspace.clear();
+    if (trimmed.startsWith("{")) {
+        Blockly.serialization.workspaces.load(JSON.parse(trimmed), workspace);
+    } else {
+        const dom = Blockly.utils.xml.textToDom(trimmed);
+        Blockly.Xml.domToWorkspace(dom, workspace);
+    }
+    syncWorkspaceToActiveProject();
+    updateCode();
+    return true;
+}
+
+function handleImportFile(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+        try {
+            const ok = importWorkspaceFromText(String(reader.result || ""));
+            if (!ok) {
+                alert("File trống hoặc không hợp lệ.");
+                return;
+            }
+            switchView("workspace");
+            document.getElementById("output").textContent = `✓ Đã import "${file.name}".`;
+        } catch (err) {
+            alert("Lỗi import: " + err.message);
+        }
+    };
+    reader.readAsText(file);
+}
+
+function downloadXml() {
+    if (!workspace || !window.Blockly) return;
+    const xml = Blockly.Xml.domToPrettyText(Blockly.Xml.workspaceToDom(workspace));
+    const blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "project.xml";
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+function clearWs() {
+    if (!workspace) return;
+    if (confirm("Xóa toàn bộ khối lệnh trên workspace?")) {
+        workspace.clear();
+        syncWorkspaceToActiveProject();
+        updateCode();
+    }
+}
+
+function pickAvatar() {
+    if (!requireAccount()) return;
+    const inp = document.getElementById("avatarFile");
+    if (inp) {
+        inp.value = "";
+        inp.click();
+    }
+}
+
+function onAvatarSelected(e) {
+    const file = e.target.files?.[0];
+    if (!file || file.size > 500 * 1024) {
+        alert("Vui lòng chọn ảnh dưới 500KB.");
+        return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+        const res = String(reader.result || "");
+        if (!res.startsWith("data:image/")) return;
+        const key = getCurrentUser() || "guest";
+        const map = loadJson(K_PROFILES, {});
+        map[key] = { ...getProfile(key), avatar: res };
+        saveJson(K_PROFILES, map);
+        renderHubView();
+    };
+    reader.readAsDataURL(file);
+}
+
+function editProfile() {
+    if (!requireAccount()) return;
+    const key = getCurrentUser();
+    const cur = getProfile(key);
+    const displayName = prompt("Tên hiển thị:", cur.displayName);
+    if (displayName === null) return;
+    const bio = prompt("Giới thiệu:", cur.bio);
+    if (bio === null) return;
+
+    const map = loadJson(K_PROFILES, {});
+    map[key] = { ...cur, displayName: displayName.trim() || cur.displayName, bio: bio.trim() };
+    saveJson(K_PROFILES, map);
+    renderHubView();
+}
+
+function renderHubView() {
+    const key = getCurrentUser() || "guest";
+    const p = getProfile(key);
+    const followers = getFollowerCount(key);
+    const avHtml = p.avatar
+        ? `<img src="${esc(p.avatar)}" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover;">`
+        : `<div class="proj-thumb">👤</div>`;
+
+    document.getElementById("profileSummary").innerHTML = `
+        <div class="proj-title-group">
+            ${avHtml}
+            <div>
+                <h3 style="margin:0;">${esc(p.displayName)}</h3>
+                <small>${key === "guest" ? "Khách" : "@" + esc(key)} · Followers: ${followers} · Following: ${p.following.length}</small>
+                <div style="font-size:12px;color:#cbd5e1;margin-top:2px;">${esc(p.bio || "Chưa có giới thiệu.")}</div>
+            </div>
+        </div>
+    `;
+
+    const list = getProjects();
+    document.getElementById("hubProjectsList").innerHTML = list.map(proj => `
+        <div class="item-row" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div>
+                <button type="button" class="link-user" style="font-size:15px;" onclick="setActiveProjectId('${esc(proj.id)}');switchView('projectPage');">${esc(proj.title)}</button>
+                <div style="font-size:12px;color:#94a3b8;">bởi @${esc(proj.author)} · ♥ ${Number(proj.likes || 0)} · ⟳ ${list.filter(x => x.parentId === proj.id).length} remix</div>
+            </div>
+            <div style="display:flex;gap:6px;">
+                <button type="button" onclick="setActiveProjectId('${esc(proj.id)}');switchView('projectPage');">Trang Project</button>
+                <button type="button" class="primary" onclick="setActiveProjectId('${esc(proj.id)}');remixCurrentProject();switchView('projectPage');">Phối lại</button>
+            </div>
+        </div>
+    `).join("");
+}
+
+function createClassRoom() {
+    if (!requireAccount()) return;
+    const teacher = getCurrentCreatorName();
+    const name = prompt("Tên lớp học:", "Lớp Blockly");
+    if (name === null) return;
+    const code = "CLS" + Math.random().toString(36).slice(2, 6).toUpperCase();
+    const classes = loadJson(K_CLASSES, []);
+    classes.unshift({ id: "cls_" + Date.now(), code, name: name.trim() || "Lớp học", teacher, members: [teacher], messages: [] });
+    saveJson(K_CLASSES, classes);
+    renderClassView();
+}
+
+function joinClassByCode(targetId = null) {
+    if (!requireAccount()) return;
+    const me = getCurrentCreatorName();
+    const classes = loadJson(K_CLASSES, []);
+    let cls = targetId ? classes.find(c => c.id === targetId) : null;
+    if (!cls) {
+        const entered = prompt("Nhập mã lớp:", "");
+        if (!entered) return;
+        cls = classes.find(c => c.code.toLowerCase() === entered.trim().toLowerCase());
+        if (!cls) {
+            alert("Không tìm thấy lớp này.");
+            return;
+        }
+    }
+    cls.members = Array.isArray(cls.members) ? cls.members : [];
+    if (!cls.members.includes(me)) cls.members.push(me);
+    saveJson(K_CLASSES, classes);
+    renderClassView();
+}
+
+function sendProjectToClassMember(classId) {
+    if (!requireAccount()) return;
+    const sender = getCurrentCreatorName();
+    const classes = loadJson(K_CLASSES, []);
+    const cls = classes.find(c => c.id === classId);
+    const active = getActiveProject();
+    if (!cls || !active) return;
+
+    const toUser = prompt("Gửi tới tên tài khoản:", cls.teacher || "");
+    if (!toUser) return;
+    const note = prompt("Lời nhắn:", `Gửi dự án ${active.title}`);
+    if (note === null) return;
+
+    const inbox = loadJson(K_INBOX, {});
+    const target = toUser.trim();
+    inbox[target] = Array.isArray(inbox[target]) ? inbox[target] : [];
+    inbox[target].unshift({
+        id: "inb_" + Date.now(),
+        from: sender,
+        projectId: active.id,
+        title: active.title,
+        note: note.trim(),
+        time: new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })
+    });
+    saveJson(K_INBOX, inbox);
+    renderClassView();
+}
+
+function sendClassChatMsg(e, classId) {
+    e.preventDefault();
+    if (!requireAccount()) return;
+    const form = e.target;
+    const inp = form?.querySelector("input");
+    const text = (inp?.value || "").trim();
+    if (!text) return;
+
+    const senderName = getCurrentCreatorName();
+    const classes = loadJson(K_CLASSES, []);
+    const cls = classes.find(c => c.id === classId);
+    if (!cls) return;
+
+    cls.messages = Array.isArray(cls.messages) ? cls.messages : [];
+    cls.messages.push({
+        sender: senderName,
+        text,
+        time: new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })
+    });
+    saveJson(K_CLASSES, classes);
+    if (inp) inp.value = "";
+    renderClassView();
+}
+
+function renderClassView() {
+    const me = getCurrentCreatorName();
+    const inbox = loadJson(K_INBOX, {});
+    const rawUser = getCurrentUser() || "guest";
+    const received = [
+        ...(Array.isArray(inbox[me]) ? inbox[me] : []),
+        ...(rawUser !== me && Array.isArray(inbox[rawUser]) ? inbox[rawUser] : [])
+    ];
+
+    document.getElementById("classReceivedBox").innerHTML = `
+        <h3>Project gửi đến bạn (${received.length})</h3>
+        <div class="list-stack">
+            ${received.length ? received.map(m => `
+                <div class="item-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <div>
+                        <strong>${esc(m.title)}</strong> <small style="color:#94a3b8;">từ @${esc(m.from)} (${esc(m.time)})</small>
+                        ${m.note ? `<div style="font-size:12px;margin-top:3px;">${esc(m.note)}</div>` : ""}
+                    </div>
+                    <button type="button" onclick="setActiveProjectId('${esc(m.projectId)}');switchView('projectPage');">Mở</button>
+                </div>
+            `).join("") : `<div class="empty">Chưa có project nào được gửi đến ${esc(me)}.</div>`}
+        </div>
+    `;
+
+    const classes = loadJson(K_CLASSES, []);
+    const container = document.getElementById("classroomsContainer");
+    if (!classes.length) {
+        container.innerHTML = `<div class="card empty">Chưa có lớp học nào.</div>`;
+        return;
+    }
+
+    container.innerHTML = classes.map(cls => {
+        const msgs = Array.isArray(cls.messages) ? cls.messages : [];
+        return `
+            <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                    <div>
+                        <h3 style="margin:0;">${esc(cls.name)} <small style="color:#94a3b8;">(Mã: ${esc(cls.code)})</small></h3>
+                        <small style="color:#94a3b8;">GV: @${esc(cls.teacher)} · Thành viên: ${(cls.members || []).length}</small>
+                    </div>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                        <button type="button" onclick="joinClassByCode('${esc(cls.id)}')">Tham gia</button>
+                        <button type="button" class="primary" onclick="sendProjectToClassMember('${esc(cls.id)}')">Gửi project</button>
+                    </div>
+                </div>
+                <div class="list-stack" style="max-height:150px;overflow:auto;">
+                    ${msgs.length ? msgs.map(m => `
+                        <div class="item-row"><strong>${esc(m.sender)}</strong> <small style="color:#94a3b8;">(${esc(m.time)})</small>: ${esc(m.text)}</div>
+                    `).join("") : `<div class="empty">Chưa có tin nhắn.</div>`}
+                </div>
+                <form class="chat-form" onsubmit="sendClassChatMsg(event,'${esc(cls.id)}')">
+                    <input type="text" placeholder="Chat lớp học..." required>
+                    <button type="submit" class="run">Gửi</button>
+                </form>
+            </div>
+        `;
+    }).join("");
+}
+
+function openAuth(mode = "login", customNotice = "") {
+    authMode = mode === "register" ? "register" : "login";
+    const isReg = authMode === "register";
+
+    const titleEl = document.getElementById("authTitle");
+    const submitEl = document.getElementById("authSubmitBtn");
+    const tabLogin = document.getElementById("tabLogin");
+    const tabReg = document.getElementById("tabRegister");
+    const errEl = document.getElementById("authErr");
+    const modal = document.getElementById("authModal");
+    const userInp = document.getElementById("authUser");
+
+    if (titleEl) titleEl.textContent = isReg ? "Đăng ký tài khoản" : "Đăng nhập";
+    if (submitEl) submitEl.textContent = isReg ? "Tạo tài khoản" : "Đăng nhập";
+    if (tabLogin) tabLogin.classList.toggle("active", !isReg);
+    if (tabReg) tabReg.classList.toggle("active", isReg);
+    if (errEl) errEl.textContent = customNotice || "";
+    if (modal) modal.classList.add("open");
+    if (userInp) {
+        userInp.value = "";
+        setTimeout(() => userInp.focus(), 20);
+    }
+}
+
+function closeAuth() {
+    const modal = document.getElementById("authModal");
+    if (modal) modal.classList.remove("open");
+}
+
+function onAuthBackdropClick(event) {
+    if (event.target && event.target.id === "authModal") {
+        closeAuth();
+    }
+}
+
+function submitAuth(e) {
+    e.preventDefault();
+    const u = (document.getElementById("authUser")?.value || "").trim();
+    const p = document.getElementById("authPass")?.value || "";
+    const errEl = document.getElementById("authErr");
+    const users = loadJson(K_USERS, {});
+
+    if (!u || !p) {
+        if (errEl) errEl.textContent = "Vui lòng nhập đủ tên tài khoản và mật khẩu.";
+        return;
+    }
+
+    if (authMode === "register") {
+        if (users[u]) {
+            if (errEl) errEl.textContent = "Tên tài khoản này đã tồn tại.";
+            return;
+        }
+        users[u] = { pass: p };
+        saveJson(K_USERS, users);
+        localStorage.setItem(K_USER, u);
+    } else {
+        if (!users[u] || users[u].pass !== p) {
+            if (errEl) errEl.textContent = "Sai tên tài khoản hoặc mật khẩu.";
+            return;
+        }
+        localStorage.setItem(K_USER, u);
+    }
+
+    renderAuthBadge();
+    closeAuth();
+    renderProjectPage();
+    renderHubView();
+    renderClassView();
+    renderHomeView();
+}
+
+function logoutUser() {
+    localStorage.removeItem(K_USER);
+    renderAuthBadge();
+    renderProjectPage();
+    renderHubView();
+    renderClassView();
+    renderHomeView();
+}
+
+document.addEventListener("keydown", e => {
+    if (e.key === "Escape") closeAuth();
+});
+
+function renderAuthBadge() {
+    const u = getCurrentUser();
+    document.getElementById("userBadge").textContent = u ? "@" + u : "Khách";
+    document.getElementById("loginBtn").style.display = u ? "none" : "";
+    document.getElementById("registerBtn").style.display = u ? "none" : "";
+    document.getElementById("logoutBtn").style.display = u ? "" : "none";
+}
+
+function switchView(view) {
+    currentView = view;
+    document.body.classList.remove("home-mode", "project-page-mode", "hub-mode", "class-mode");
+    if (view === "home") {
+        document.body.classList.add("home-mode");
+        mountStageIntoActiveView();
+        renderHomeView();
+    } else if (view === "projectPage") {
+        document.body.classList.add("project-page-mode");
+        mountStageIntoActiveView();
+        renderProjectPage();
+    } else if (view === "hub") {
+        document.body.classList.add("hub-mode");
+        mountStageIntoActiveView();
+        renderHubView();
+    } else if (view === "class") {
+        document.body.classList.add("class-mode");
+        mountStageIntoActiveView();
+        renderClassView();
+    } else {
+        mountStageIntoActiveView();
+        resizeWs();
+    }
+}
+
+function resizeWs() {
+    if (workspace && currentView === "workspace" && window.Blockly) {
+        Blockly.svgResize(workspace);
+    }
+}
+
+function updateCode() {
+    if (!workspace || selectedFormat === "blocks" || !window.Blockly) return;
+    try {
+        if (selectedFormat === "xml") {
+            document.getElementById("code").textContent = Blockly.Xml.domToPrettyText(Blockly.Xml.workspaceToDom(workspace));
+        } else if (selectedFormat === "json") {
+            document.getElementById("code").textContent = JSON.stringify(Blockly.serialization.workspaces.save(workspace), null, 2);
+        } else {
+            document.getElementById("code").textContent = generators[selectedFormat]?.workspaceToCode(workspace) || "// Chưa có generator";
+        }
+    } catch (err) {
+        document.getElementById("code").textContent = "Lỗi: " + err.message;
+    }
+}
+
+function selectFormat(fmt) {
+    selectedFormat = fmt;
+    document.querySelectorAll(".format-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.format === fmt);
+    });
+    if (fmt === "blocks") {
+        document.body.classList.add("blocks-only");
+        document.getElementById("codeTitle").textContent = "〈/〉 CODE";
+    } else {
+        document.body.classList.remove("blocks-only");
+        document.getElementById("codeTitle").textContent = "〈/〉 " + fmt.toUpperCase();
+        updateCode();
+    }
+    resizeWs();
+}
+
+document.querySelectorAll(".format-tab").forEach(btn => {
+    btn.addEventListener("click", () => selectFormat(btn.dataset.format));
+});
+window.addEventListener("resize", resizeWs);
+
+const stageCanvasEl = document.getElementById("stageCanvas");
+if (stageCanvasEl) {
+    stageCanvasEl.addEventListener("mousedown", e => {
+        if (simState.mode !== "maze") return;
+        isDrawingMaze = true;
+        const col = Math.floor(e.offsetX / CELL_SIZE);
+        const row = Math.floor(e.offsetY / CELL_SIZE);
+        applyMazeCell(col, row);
+    });
+    stageCanvasEl.addEventListener("mousemove", e => {
+        if (!isDrawingMaze || simState.mode !== "maze" || mazeTool === 2 || mazeTool === 3) return;
+        const col = Math.floor(e.offsetX / CELL_SIZE);
+        const row = Math.floor(e.offsetY / CELL_SIZE);
+        applyMazeCell(col, row);
+    });
+    window.addEventListener("mouseup", () => { isDrawingMaze = false; });
+}
+
+function loadScript(src, optional = false, timeoutMs = 8000) {
+    return new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = src;
+        const timer = setTimeout(() => {
+            if (optional) resolve(false);
+            else reject(new Error("Timeout: " + src));
+        }, timeoutMs);
+        s.onload = () => { clearTimeout(timer); resolve(true); };
+        s.onerror = () => { clearTimeout(timer); if (optional) resolve(false); else reject(new Error("Lỗi tải: " + src)); };
+        document.head.appendChild(s);
+    });
+}
+
+async function loadCore() {
+    for (const base of CDN_LIST) {
+        try {
+            activeCdn = base;
+            await loadScript(base + "blockly_compressed.js");
+            await loadScript(base + "blocks_compressed.js");
+            return;
+        } catch {}
+    }
+    throw new Error("Không tải được Blockly.");
+}
+
+function defineBlocksFromSpec(specs) {
+    if (!window.Blockly) return;
+    specs.forEach(spec => {
+        Blockly.Blocks[spec.type] = {
+            init() {
+                this.jsonInit({
+                    message0: spec.message0,
+                    args0: spec.args0 || [],
+                    inputsInline: spec.inputsInline ?? true,
+                    previousStatement: spec.prev ?? null,
+                    nextStatement: spec.next ?? null,
+                    output: spec.output,
+                    colour: spec.colour || 160
+                });
+            }
+        };
+    });
+}
+
+function registerCustomBlocks() {
+    if (!window.Blockly || !generators.javascript) return;
+
+    const noteOptions = [
+        ["C4", "C4"], ["D4", "D4"], ["E4", "E4"], ["F4", "F4"],
+        ["G4", "G4"], ["A4", "A4"], ["B4", "B4"], ["C5", "C5"]
+    ];
+
+    defineBlocksFromSpec([
+        { type: "turtle_move_dir", colour: 160, message0: "đi %1 %2", args0: [
+            { type: "field_dropdown", name: "DIR", options: [["tới", "forward"], ["lùi", "backward"]] },
+            { type: "field_number", name: "STEPS", value: 10, min: -500, max: 500 }
+        ]},
+        { type: "turtle_turn_hand", colour: 160, message0: "quay qua %1 %2", args0: [
+            { type: "field_dropdown", name: "HAND", options: [["tay phải ↻", "right"], ["tay trái ↺", "left"]] },
+            { type: "field_number", name: "DEG", value: 90, min: -360, max: 360 }
+        ]},
+        { type: "turtle_set_width", colour: 160, message0: "đặt chiều rộng %1", args0: [
+            { type: "field_number", name: "WIDTH", value: 1, min: 1, max: 50 }
+        ]},
+        { type: "turtle_pen_state", colour: 160, message0: "bút vẽ %1", args0: [
+            { type: "field_dropdown", name: "STATE", options: [["nhấc lên", "up"], ["đặt xuống", "down"]] }
+        ]},
+        { type: "turtle_visibility", colour: 160, message0: "%1 Rùa", args0: [
+            { type: "field_dropdown", name: "VIS", options: [["hide", "hide"], ["show", "show"]] }
+        ]},
+        { type: "turtle_print_text", colour: 160, message0: "In %1", args0: [
+            { type: "field_input", name: "TEXT", text: "" }
+        ]},
+        { type: "turtle_font_style", colour: 160, message0: "phông chữ %1 kích thước chữ %2 %3", args0: [
+            { type: "field_dropdown", name: "FAMILY", options: [["Arial", "Arial"], ["Courier New", "Courier New"], ["Georgia", "Georgia"]] },
+            { type: "field_number", name: "SIZE", value: 18, min: 8, max: 96 },
+            { type: "field_dropdown", name: "STYLE", options: [["thường", "normal"], ["đậm", "bold"], ["nghiêng", "italic"]] }
+        ]},
+        { type: "pack_circle", colour: 160, message0: "vẽ vòng tròn bán kính %1", args0: [
+            { type: "field_number", name: "R", value: 30, min: 8, max: 120 }
+        ]},
+        { type: "music_when_play", colour: 350, prev: undefined, next: undefined, message0: "khi ▶ được chọn %1", args0: [
+            { type: "input_statement", name: "DO" }
+        ]},
+        { type: "music_set_instrument", colour: 165, message0: "Chọn nhạc cụ %1", args0: [
+            { type: "field_dropdown", name: "INST", options: [["piano", "piano"], ["marimba", "marimba"], ["synth", "synth"], ["flute", "flute"]] }
+        ]},
+        { type: "music_play_note", colour: 165, message0: "Chơi ♪ nốt %1", args0: [
+            { type: "field_dropdown", name: "NOTE", options: noteOptions }
+        ]},
+        { type: "music_rest", colour: 165, message0: "Nghỉ %1", args0: [
+            { type: "field_dropdown", name: "REST", options: [["𝅗𝅥", "half"], ["♩", "quarter"], ["♪", "eighth"]] }
+        ]},
+        { type: "animal_trait", colour: 280, prev: "Trait", next: "Trait", message0: "đặc điểm %1", args0: [
+            { type: "field_dropdown", name: "TRAIT", options: [
+                ["Mỏ", "Mỏ"], ["Lông vịt", "Lông vịt"], ["Lông mèo", "Lông mèo"], ["Ria mép", "Ria mép"],
+                ["Da nhờn", "Da nhờn"], ["Vỏ ốc", "Vỏ ốc"], ["Ong đốt", "Ong đốt"], ["Mật ong", "Mật ong"]
+            ]}
+        ]},
+        { type: "animal_card", colour: 120, prev: undefined, next: undefined, message0: "Con vật %1 chân %2 đặc điểm %3", args0: [
+            { type: "field_dropdown", name: "ANIMAL", options: [
+                ["Con vịt", "Con vịt"], ["Con mèo", "Con mèo"], ["Ốc sên", "Ốc sên"], ["Con ong", "Con ong"]
+            ]},
+            { type: "field_dropdown", name: "LEGS", options: [["0", "0"], ["2", "2"], ["4", "4"], ["6", "6"]] },
+            { type: "input_statement", name: "TRAITS", check: "Trait" }
+        ]}
+    ]);
+
+    const js = generators.javascript.forBlock;
+    js["turtle_move_dir"] = b => `stepSim(${Number(b.getFieldValue("STEPS"))}, "${b.getFieldValue("DIR")}");\n`;
+    js["turtle_turn_hand"] = b => `turnSim(${Number(b.getFieldValue("DEG"))}, "${b.getFieldValue("HAND")}");\n`;
+    js["turtle_set_width"] = b => `setPenWidthSim(${Number(b.getFieldValue("WIDTH"))});\n`;
+    js["turtle_pen_state"] = b => `setPenStateSim("${b.getFieldValue("STATE")}");\n`;
+    js["turtle_visibility"] = b => `setTurtleVisibilitySim("${b.getFieldValue("VIS")}");\n`;
+    js["turtle_print_text"] = b => `printOnStageSim(${JSON.stringify(String(b.getFieldValue("TEXT") || ""))});\n`;
+    js["turtle_font_style"] = b => `setFontStyleSim("${b.getFieldValue("FAMILY")}", ${Number(b.getFieldValue("SIZE"))}, "${b.getFieldValue("STYLE")}");\n`;
+    js["pack_circle"] = b => `drawCircleSim(${Number(b.getFieldValue("R"))});\n`;
+    js["music_when_play"] = b => generators.javascript.statementToCode(b, "DO");
+    js["music_set_instrument"] = b => `setInstrumentSim("${b.getFieldValue("INST")}");\n`;
+    js["music_play_note"] = b => `playNoteSim("${b.getFieldValue("NOTE")}", 0.35);\n`;
+    js["music_rest"] = b => `restBeatSim("${b.getFieldValue("REST")}");\n`;
+    js["animal_trait"] = b => `traits.push("${b.getFieldValue("TRAIT")}");\n`;
+    js["animal_card"] = b => {
+        const animal = b.getFieldValue("ANIMAL");
+        const legs = b.getFieldValue("LEGS");
+        const body = generators.javascript.statementToCode(b, "TRAITS");
+        return `(() => { const traits = []; ${body} checkAnimalCard("${animal}", ${legs}, traits); })();\n`;
+    };
+}
+
+function makeToolbox() {
+    const isEn = wsLang === "en";
+    return {
+        kind: "categoryToolbox",
+        contents: [
+            {
+                kind: "category",
+                name: "Turtle & Maze",
+                colour: "#10b981",
+                contents: [
+                    { kind: "block", type: "turtle_move_dir" },
+                    { kind: "block", type: "turtle_turn_hand" },
+                    { kind: "block", type: "turtle_set_width" },
+                    { kind: "block", type: "turtle_pen_state" },
+                    { kind: "block", type: "turtle_visibility" },
+                    { kind: "block", type: "turtle_print_text" },
+                    { kind: "block", type: "turtle_font_style" },
+                    { kind: "block", type: "pack_circle" }
+                ]
+            },
+            {
+                kind: "category",
+                name: "Music",
+                colour: "#a855f7",
+                contents: [
+                    { kind: "block", type: "music_when_play" },
+                    { kind: "block", type: "music_set_instrument" },
+                    { kind: "block", type: "music_play_note" },
+                    { kind: "block", type: "music_rest" }
+                ]
+            },
+            {
+                kind: "category",
+                name: isEn ? "Animals" : "Phân loại",
+                colour: "#22c55e",
+                contents: [
+                    { kind: "block", type: "animal_card" },
+                    { kind: "block", type: "animal_trait" }
+                ]
+            },
+            {
+                kind: "category",
+                name: "Logic",
+                colour: "#5C81A6",
+                contents: [
+                    { kind: "block", type: "controls_if" },
+                    { kind: "block", type: "controls_ifelse" },
+                    { kind: "block", type: "logic_compare" },
+                    { kind: "block", type: "logic_operation" },
+                    { kind: "block", type: "logic_negate" },
+                    { kind: "block", type: "logic_boolean" }
+                ]
+            },
+            {
+                kind: "category",
+                name: isEn ? "Loops" : "Vòng lặp",
+                colour: "#5CA65C",
+                contents: [
+                    { kind: "block", type: "controls_repeat_ext" },
+                    { kind: "block", type: "controls_repeat" },
+                    { kind: "block", type: "controls_whileUntil" },
+                    { kind: "block", type: "controls_for" },
+                    { kind: "block", type: "controls_forEach" },
+                    { kind: "block", type: "controls_flow_statements" }
+                ]
+            },
+            {
+                kind: "category",
+                name: isEn ? "Math" : "Toán học",
+                colour: "#5C68A6",
+                contents: [
+                    { kind: "block", type: "math_number" },
+                    { kind: "block", type: "math_arithmetic" },
+                    { kind: "block", type: "math_single" },
+                    { kind: "block", type: "math_trig" },
+                    { kind: "block", type: "math_round" },
+                    { kind: "block", type: "math_on_list" },
+                    { kind: "block", type: "math_modulo" },
+                    { kind: "block", type: "math_constrain" },
+                    { kind: "block", type: "math_random_int" }
+                ]
+            },
+            {
+                kind: "category",
+                name: isEn ? "Text" : "Văn bản",
+                colour: "#2A9D8F",
+                contents: [
+                    { kind: "block", type: "text" },
+                    { kind: "block", type: "text_join" },
+                    { kind: "block", type: "text_append" },
+                    { kind: "block", type: "text_length" },
+                    { kind: "block", type: "text_isEmpty" },
+                    { kind: "block", type: "text_indexOf" },
+                    { kind: "block", type: "text_charAt" },
+                    { kind: "block", type: "text_getSubstring" },
+                    { kind: "block", type: "text_changeCase" },
+                    { kind: "block", type: "text_trim" },
+                    { kind: "block", type: "text_print" }
+                ]
+            },
+            { kind: "category", name: isEn ? "Variables" : "Biến", colour: "#A65C81", custom: "VARIABLE" },
+            {
+                kind: "category",
+                name: isEn ? "Lists" : "Danh sách",
+                colour: "#745CA6",
+                contents: [
+                    { kind: "block", type: "lists_create_empty" },
+                    { kind: "block", type: "lists_create_with" },
+                    { kind: "block", type: "lists_repeat" },
+                    { kind: "block", type: "lists_length" },
+                    { kind: "block", type: "lists_isEmpty" },
+                    { kind: "block", type: "lists_indexOf" },
+                    { kind: "block", type: "lists_getIndex" },
+                    { kind: "block", type: "lists_setIndex" },
+                    { kind: "block", type: "lists_getSublist" }
+                ]
+            },
+            { kind: "category", name: isEn ? "Functions" : "Hàm", colour: "#B45AC8", custom: "PROCEDURE" }
+        ]
+    };
+}
+
+function createBlocklyWorkspaceInstance() {
+    const darkTheme = Blockly.Theme.defineTheme("darkStudio", {
+        base: Blockly.Themes.Classic,
+        componentStyles: {
+            workspaceBackgroundColour: "#ffffff",
+            toolboxBackgroundColour: "#121824",
+            toolboxForegroundColour: "#f1f5f9",
+            flyoutBackgroundColour: "#1e293b",
+            flyoutForegroundColour: "#f1f5f9",
+            scrollbarColour: "#64748b"
+        }
+    });
+
+    workspace = Blockly.inject("blocklyDiv", {
+        toolbox: makeToolbox(),
+        renderer: "thrasos",
+        theme: darkTheme,
+        grid: { spacing: 20, length: 2, colour: "#cbd5e1", snap: true },
+        zoom: { controls: true, wheel: true },
+        trashcan: true
+    });
+
+    workspace.addChangeListener(() => {
+        syncWorkspaceToActiveProject();
+        updateCode();
+    });
+}
+
+async function switchWorkspaceLanguage(lang = "vi") {
+    if (!window.Blockly || !workspace) return;
+    wsLang = lang === "en" ? "en" : "vi";
+    const statusEl = document.getElementById("status");
+    if (statusEl) statusEl.textContent = "● ĐỔI NGÔN NGỮ...";
+
+    let savedState = null;
+    try {
+        savedState = Blockly.serialization.workspaces.save(workspace);
+    } catch {
+        savedState = null;
+    }
+
+    await loadScript(`${activeCdn}msg/${wsLang}.js`, true);
+
+    workspace.dispose();
+    createBlocklyWorkspaceInstance();
+
+    if (savedState) {
+        try {
+            Blockly.serialization.workspaces.load(savedState, workspace);
+        } catch {}
+    }
+
+    resizeWs();
+    updateCode();
+    if (statusEl) statusEl.textContent = "● SẴN SÀNG";
+}
+
+async function init() {
+    seedDefaultProject();
+    renderAuthBadge();
+    document.body.classList.add("blocks-only");
+    switchView("home");
+
+    try {
+        await loadCore();
+        await Promise.all([
+            loadScript(activeCdn + "msg/vi.js", true),
+            loadScript(activeCdn + "javascript_compressed.js", true),
+            loadScript(activeCdn + "python_compressed.js", true),
+            loadScript(activeCdn + "php_compressed.js", true),
+            loadScript(activeCdn + "lua_compressed.js", true),
+            loadScript(activeCdn + "dart_compressed.js", true)
+        ]);
+
+        if (window.javascript?.javascriptGenerator) generators.javascript = window.javascript.javascriptGenerator;
+        if (window.python?.pythonGenerator) generators.python = window.python.pythonGenerator;
+        if (window.php?.phpGenerator) generators.php = window.php.phpGenerator;
+        if (window.lua?.luaGenerator) generators.lua = window.lua.luaGenerator;
+        if (window.dart?.dartGenerator) generators.dart = window.dart.dartGenerator;
+
+        registerCustomBlocks();
+        createBlocklyWorkspaceInstance();
+
+        const active = getActiveProject();
+        if (active) loadProjectIntoWorkspace(active);
+        selectFormat("blocks");
+        resetSim("turtle");
+        document.getElementById("status").textContent = "● SẴN SÀNG";
+        document.getElementById("output").textContent = "Sẵn sàng chạy code.";
+    } catch (err) {
+        document.getElementById("status").textContent = "● LỖI";
+        document.getElementById("output").textContent = err.message;
+    }
+}
+
+init();
+</script>
+</body>
+</html>
